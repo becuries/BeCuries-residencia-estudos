@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abordagem de Aprendizado por Contradições - Física Médica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            border-radius: 15px;
+        }
+        
+        .intro h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .framework-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .contradiction-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contradiction-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .contradiction-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+        
+        .contradiction-card.active {
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .card-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .vs-symbol {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 15px 0;
+        }
+        
+        .method-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .method-box h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .method-box.second {
+            border-left-color: #764ba2;
+        }
+        
+        .method-box.second h4 {
+            color: #764ba2;
+        }
+        
+        .resolution {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .resolution.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .resolution h4 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .resolution h4::before {
+            content: '💡';
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        
+        .cycle-diagram {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .cycle-title {
+            text-align: center;
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 30px;
+        }
+        
+        .cycle-steps {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .cycle-step {
+            flex: 1;
+            min-width: 200px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .cycle-step:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .cycle-step::after {
+            content: '→';
+            position: absolute;
+            right: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2em;
+            color: #667eea;
+        }
+        
+        .cycle-step:last-child::after {
+            content: '↻';
+            right: auto;
+            left: 50%;
+            transform: translateX(-50%);
+            top: auto;
+            bottom: -40px;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .step-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .practical-tips {
+            background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .tip-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .tip-card:hover {
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .tip-icon {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .tip-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .main-card {
+                padding: 20px;
+            }
+            
+            .cycle-step::after {
+                content: '↓';
+                right: auto;
+                top: auto;
+                bottom: -30px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+        
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Aprendizado por Contradições</h1>
+            <p>Framework para Residência em Física Médica</p>
+        </div>
+        
+        <div class="main-card">
+            <div class="intro">
+                <h2>🎯 O Poder das Contradições</h2>
+                <p>Os melhores alunos não escolhem UM método. Eles dominam a arte de usar métodos "opostos" no momento certo. Explore as 4 contradições essenciais abaixo:</p>
+            </div>
+            
+            <div class="framework-container">
+                <!-- Contradição 1 -->
+                <div class="contradiction-card" onclick="toggleResolution(this)">
+                    <div class="card-header">
+                        <span class="card-icon">📚</span>
+                        <span class="card-title">Profundidade vs Amplitude</span>
+                    </div>
+                    
+                    <div class="method-box">
+                        <h4>Estudo Aprofundado</h4>
+                        <p>Videoaulas longas, livros, derivações matemáticas completas</p>
+                    </div>
+                    
+                    <div class="vs-symbol">⚡ VS ⚡</div>
+                    
+                    <div class="method-box second">
+                        <h4>Revisão Rápida</h4>
+                        <p>Resumos, flashcards, fórmulas essenciais</p>
+                    </div>
+                    
+                    <button class="toggle-btn">Ver como resolver →</button>
+                    
+                    <div class="resolution">
+                        <h4>A Resolução:</h4>
+                        <p><strong>Ciclo 70-30:</strong> 70% do tempo inicial em profundidade (videoaulas + material denso), 30% criando resumos. Nos últimos 2 meses antes da prova, inverta: 30% revisando gaps, 70% em flashcards e questões.</p>
+                        <p style="margin-top: 10px;"><strong>Exemplo prático:</strong> Segunda a quinta: videoaulas + anotações detalhadas. Sexta: transforme tudo em 1 página de resumo + 10 flashcards.</p>
+                    </div>
+                </div>
+                
+                <!-- Contradição 2 -->
+                <div class="contradiction-card" onclick="toggleResolution(this)">
+                    <div class="card-header">
+                        <span class="card-icon">🎯</span>
+                        <span class="card-title">Teoria vs Prática</span>
+                    </div>
+                    
+                    <div class="method-box">
+                        <h4>Entender Conceitos</h4>
+                        <p>Assistir videoaulas, ler teoria, compreender o "porquê"</p>
+                    </div>
+                    
+                    <div class="vs-symbol">⚡ VS ⚡</div>
+                    
+                    <div class="method-box second">
+                        <h4>Resolver Questões</h4>
+                        <p>Fazer provas antigas, exercícios, aplicar direto</p>
+                    </div>
+                    
+                    <button class="toggle-btn">Ver como resolver →</button>
+                    
+                    <div class="resolution">
+                        <h4>A Resolução:</h4>
+                        <p><strong>Regra do Sanduíche:</strong> Teoria → Prática → Teoria. Assista 1 videoaula, resolva 5 questões sobre o tema IMEDIATAMENTE, volte à teoria apenas nos pontos que errou.</p>
+                        <p style="margin-top: 10px;"><strong>Sinais de alerta:</strong> Se errar mais de 60% das questões, volte à teoria. Se acertar mais de 90%, pule para o próximo tema (não perca tempo).</p>
+                    </div>
+                </div>
+                
+                <!-- Contradição 3 -->
+                <div class="contradiction-card" onclick="toggleResolution(this)">
+                    <div class="card-header">
+                        <span class="card-icon">🔄</span>
+                        <span class="card-title">Linear vs Espiral</span>
+                    </div>
+                    
+                    <div class="method-box">
+                        <h4>Estudo Linear</h4>
+                        <p>Completar um tema de cada vez, do início ao fim</p>
+                    </div>
+                    
+                    <div class="vs-symbol">⚡ VS ⚡</div>
+                    
+                    <div class="method-box second">
+                        <h4>Revisão Espaçada</h4>
+                        <p>Voltar aos temas anteriores repetidamente (flashcards)</p>
+                    </div>
+                    
+                    <button class="toggle-btn">Ver como resolver →</button>
+                    
+                    <div class="resolution">
+                        <h4>A Resolução:</h4>
+                        <p><strong>Sistema 1-7-30:</strong> Estude um tema LINEAR. Depois revise nos dias 1, 7 e 30 usando flashcards. Enquanto isso, continue LINEAR em novos temas.</p>
+                        <p style="margin-top: 10px;"><strong>Exemplo:</strong> Segunda (Radioproteção novo) + terça (Radioproteção novo + Dosimetria revisão D1) + quarta (Radioproteção novo + Dosimetria D7 + Radiobiologia D30).</p>
+                    </div>
+                </div>
+                
+                <!-- Contradição 4 -->
+                <div class="contradiction-card" onclick="toggleResolution(this)">
+                    <div class="card-header">
+                        <span class="card-icon">🧠</span>
+                        <span class="card-title">Ativo vs Passivo</span>
+                    </div>
+                    
+                    <div class="method-box">
+                        <h4>Aprendizado Passivo</h4>
+                        <p>Assistir videoaulas, ler resumos, "consumir" conteúdo</p>
+                    </div>
+                    
+                    <div class="vs-symbol">⚡ VS ⚡</div>
+                    
+                    <div class="method-box second">
+                        <h4>Aprendizado Ativo</h4>
+                        <p>Criar resumos, ensinar, fazer questões, explicar em voz alta</p>
+                    </div>
+                    
+                    <button class="toggle-btn">Ver como resolver →</button>
+                    
+                    <div class="resolution">
+                        <h4>A Resolução:</h4>
+                        <p><strong>Regra 50-50 com Intensidade:</strong> Nunca estude mais de 25 minutos passivo sem 25 minutos ativo. Mas ajuste a intensidade: material novo pode ser 70% passivo. Material de revisão deve ser 90% ativo.</p>
+                        <p style="margin-top: 10px;"><strong>Teste rápido:</strong> Se você não consegue explicar o tema em 2 minutos sem olhar, você está estudando passivo demais.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ciclo de Estudo Integrado -->
+        <div class="cycle-diagram">
+            <h2 class="cycle-title">🔄 Ciclo Semanal Integrado</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #666;">Use este ciclo para integrar todos os métodos de forma equilibrada</p>
+            
+            <div class="cycle-steps">
+                <div class="cycle-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Explorar (Segunda)</div>
+                    <p>Videoaulas + leitura profunda de 1 tema novo. Foco: ENTENDER.</p>
+                </div>
+                
+                <div class="cycle-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Testar (Terça)</div>
+                    <p>Resolver 20 questões do tema de ontem. Identifique suas fraquezas reais.</p>
+                </div>
+                
+                <div class="cycle-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Consolidar (Quarta)</div>
+                    <p>Criar resumo de 1 página + 10 flashcards. Revisar erros de ontem.</p>
+                </div>
+                
+                <div class="cycle-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Revisar (Quinta-Sexta)</div>
+                    <p>Flashcards dos temas antigos (D1, D7, D30) + questões mistas.</p>
+                </div>
+                
+                <div class="cycle-step">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Simular (Sábado)</div>
+                    <p>Prova completa cronometrada. Analise padrões de erro.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dicas Práticas -->
+        <div class="practical-tips">
+            <h2 class="cycle-title">💡 Dicas Práticas para Seus Alunos</h2>
+            
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-icon">⏰</div>
+                    <div class="tip-title">Regra do Timer</div>
+                    <p>Use Pomodoro de 25min, mas ALTERNE: 1 Pomodoro passivo (vídeo) → 1 Pomodoro ativo (questões/resumo).</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">📊</div>
+                    <div class="tip-title">Métricas que Importam</div>
+                    <p>Não conte "horas estudadas". Conte: questões resolvidas, flashcards revisados, temas dominados (>80% acerto).</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">🎯</div>
+                    <div class="tip-title">Zona de Dificuldade</div>
+                    <p>Se acerta >90%: tema fácil demais, pule. Se acerta <50%: reveja a teoria. Zona ideal: 60-85% de acerto.</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">🔥</div>
+                    <div class="tip-title">Variação é Chave</div>
+                    <p>Nunca estude >2h do mesmo jeito. Alterne: vídeo → questões → resumo → flashcards → simulado.</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">📱</div>
+                    <div class="tip-title">Ferramentas Sugeridas</div>
+                    <p>Anki (flashcards), Notion/Obsidian (resumos), planilha de questões (rastrear acertos), cronômetro.</p>
+                </div>
+                
+                <div class="tip-card">
+                    <div class="tip-icon">🎓</div>
+                    <div class="tip-title">Último Mês</div>
+                    <p>2 meses antes: 80% questões, 10% teoria, 10% simulados. Último mês: 50% simulados completos, 50% revisar erros.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleResolution(card) {
+            const resolution = card.querySelector('.resolution');
+            const allCards = document.querySelectorAll('.contradiction-card');
+            const allResolutions = document.querySelectorAll('.resolution');
+            
+            // Remove active class from all cards
+            allCards.forEach(c => c.classList.remove('active'));
+            
+            // Hide all resolutions
+            allResolutions.forEach(r => r.classList.remove('show'));
+            
+            // Toggle current card
+            if (!resolution.classList.contains('show')) {
+                card.classList.add('active');
+                resolution.classList.add('show');
+            }
+        }
+    </script>
+</body>
+</html>
